@@ -1,46 +1,42 @@
-# TVW Index — TV Weight Index Kalkulator Saham IDX
+# StackCap: Index Kustom IDX untuk TradingView
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript)](https://typescriptlang.org)
 
-Kalkulator TV (TradingView) Weight Index untuk saham-saham IDX/BEI. Input harga close per saham, lihat bobot dan posisi relatif antar saham dalam portofolio atau watchlist.
+Bikin watchlist saham IDX yang bobotnya ditimbang market cap, lalu salin formula siap tempel ke TradingView untuk melihat chart index buatanmu sendiri. Untuk investor dan trader yang ingin membandingkan keranjang saham, misalnya 4 bank besar atau saham energi. Repo ini bernama `tvw-index`, tetapi aplikasi live bernama StackCap.
 
-**Live:** https://tv-weight-index.lovable.app
+**Coba langsung: https://tv.lotmetrik.my.id**
 
----
+## Yang bisa dilakukan
 
-## Fitur
+- Tambah saham lewat kode emiten (misalnya BBCA), atau mulai dari starter pack: 4 Big Banks, Blue Chip 10, Energy & Coal, Pak PP.
+- Pilih bobot Market cap atau Free float (`src/lib/weight.ts`).
+- Dapatkan formula TradingView dan skrip Pine Script, tinggal salin.
+- Harga diambil dari Yahoo Finance lewat server aplikasi, dan bisa di-refresh.
+- Simpan template watchlist di browser, urutkan daftar, dan bagikan lewat tautan berisi daftar kode saham.
+- Halaman per saham (`/saham/KODE`) berisi saham beredar dan market cap.
 
-- 📊 **Index Calculator** — Hitung weighted index dari kumpulan saham IDX
-- 📱 **Mobile First** — Dioptimalkan untuk layar kecil
-- 💾 **Local Storage** — Data tersimpan di browser
-- 🌐 **No Backend** — Semua berjalan di browser
-
----
-
-## Quick Start
+## Cara menjalankan di komputer sendiri
 
 ```bash
 git clone https://github.com/alfindigital/tvw-index.git
 cd tvw-index
-npm install
-npm run dev
-npm run build
+npm install      # atau: bun install (ada bun.lock)
+npm run dev      # server pengembangan, alamat tampil di terminal
+npm run build    # build produksi
+npm run test     # tes unit (vitest)
+npm run lint     # ESLint
 ```
 
----
+Dibangun dengan TanStack Start, React, Tailwind CSS, shadcn/ui, dan Vite, dijalankan di Cloudflare Workers.
 
-## Stack
+## Catatan privasi
 
-- TanStack Start + TypeScript 5
-- Tailwind CSS + shadcn/ui
+Template watchlist disimpan di penyimpanan lokal browser kamu. Harga saham diminta lewat server aplikasi ke Yahoo Finance. Situs live memakai Microsoft Clarity untuk statistik pengunjung, dan hosting Lovable menambahkan skrip statistiknya sendiri.
 
----
+## Catatan
 
-## Kontribusi
+Alat bantu hitung dan informasi, bukan saran investasi. Harga dari Yahoo Finance bisa tertunda atau tidak lengkap.
 
-Lihat [CONTRIBUTING.md](CONTRIBUTING.md).
+## Kontribusi dan lisensi
 
-## Lisensi
-
-[MIT](LICENSE)
+Lihat [CONTRIBUTING.md](CONTRIBUTING.md). Lisensi [MIT](LICENSE).
