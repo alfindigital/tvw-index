@@ -8,5 +8,5 @@ Data notes: prices are pulled from Yahoo Finance (close/delayed, not real-time).
 
 ## Pages
 
-- [Home](/): IDX stock watchlist + market-cap weight calculator + TradingView formula.
-- [Stock](/saham/BBCA): Per-issuer page (e.g. /saham/BBCA) with shares outstanding and an "add to watchlist" button.
+- [Home](https://tv.lotmetrik.my.id/): IDX stock watchlist + market-cap weight calculator + TradingView formula.
+- [Stock](https://tv.lotmetrik.my.id/saham/BBCA): Per-issuer page (e.g. /saham/BBCA) with shares outstanding and an "add to watchlist" button.
