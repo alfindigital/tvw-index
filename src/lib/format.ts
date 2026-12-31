@@ -40,7 +40,7 @@ export function relativeTime(ts: number | null, now: number = Date.now()): strin
 
 /** Parse a price input, removing a trailing cents part only for paste-like input. */
 export function parsePriceInput(input: string, stripCents = false): number {
-  const withoutCents = stripCents ? input.replace(/[.,]\d{1,2}$/, "") : input;
+  const withoutCents = stripCents ? input.trim().replace(/[.,]\d{1,2}$/, "") : input;
   const raw = withoutCents.replace(/\D/g, "");
   return Number(raw) || 0;
 }

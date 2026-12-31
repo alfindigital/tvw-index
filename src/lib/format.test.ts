@@ -4,6 +4,7 @@ import { parsePriceInput } from "./format";
 describe("parsePriceInput", () => {
   it.each([
     { input: "23.750,00", expected: 23750 },
+    { input: "23.750,00 ", expected: 23750 },
     { input: "23,750.00", expected: 23750 },
     { input: "23750.00", expected: 23750 },
     { input: "Rp 23.750,00", expected: 23750 },
