@@ -37,3 +37,10 @@ export function relativeTime(ts: number | null, now: number = Date.now()): strin
   if (diff < 86400) return `${Math.floor(diff / 3600)} hours ago`;
   return `${Math.floor(diff / 86400)} days ago`;
 }
+
+/** Parse a price input, removing a trailing cents part only for paste-like input. */
+export function parsePriceInput(input: string, stripCents = false): number {
+  const withoutCents = stripCents ? input.replace(/[.,]\d{1,2}$/, "") : input;
+  const raw = withoutCents.replace(/\D/g, "");
+  return Number(raw) || 0;
+}

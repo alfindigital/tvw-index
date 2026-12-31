@@ -3,7 +3,7 @@ import { Loader2, Trash2, AlertCircle, Hand, Zap } from "lucide-react";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { formatCompact, formatPct } from "@/lib/format";
+import { formatCompact, formatPct, parsePriceInput } from "@/lib/format";
 import type { Stock } from "@/lib/storage";
 import type { WeightMode } from "@/lib/weight";
 import { IDX_SHARES } from "@/data/idx-shares";
@@ -182,14 +182,18 @@ function StockRowImpl({
                 value={stock.price ? stock.price.toLocaleString("en-US") : ""}
                 onChange={(e) => {
                   const input = e.target.value;
-                  const raw = input.replace(/\D/g, "");
+                  const inputType = (e.nativeEvent as InputEvent).inputType;
+                  const stripCents =
+                    inputType === "insertFromPaste" ||
+                    inputType === "insertReplacementText" ||
+                    inputType === "insertFromDrop";
                   if (input.trim() !== "" && /[^\d.,\s]/.test(input)) {
                     toast.error("Invalid price format — numbers only", {
                       id: `price-format-${stock.id}`,
                       description: `${stock.ticker || "This row"}: use digits only, e.g. 9750`,
                     });
                   }
-                  const num = Math.min(Number(raw) || 0, 999999999999);
+                  const num = Math.min(parsePriceInput(input, stripCents), 999999999999);
                   onChange({
                     price: num,
                     manualPrice: true,
