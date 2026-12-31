@@ -845,6 +845,8 @@ function IndexPage() {
         additions.forEach((s) => fetchTickerForRow(s.id, s.ticker, { silent: true }));
       }, 0);
       toast.success(`Added from link: ${additions.length} stocks`);
+    } else if (tickers.length > 0) {
+      toast.info("All stocks from this link are already in your watchlist");
     }
     navigate({ to: "/", search: {}, replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
