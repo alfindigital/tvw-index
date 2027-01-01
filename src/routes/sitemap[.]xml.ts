@@ -51,7 +51,7 @@ const BLUE_CHIPS = new Set([
   "JPFA",
 ]);
 
-// Parse SHARES_AS_OF ("24 Apr 2026") into ISO for <lastmod>. Falls back to
+// Parse SHARES_AS_OF ("1 Jan 2027") into ISO for <lastmod>. Falls back to
 // today if the format ever drifts.
 function sharesAsOfIso(): string {
   const d = new Date(SHARES_AS_OF);

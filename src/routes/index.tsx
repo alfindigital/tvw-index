@@ -60,7 +60,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Bikin watchlist IDX yang ditimbang market cap. 957+ emiten, harga auto dari Yahoo Finance, formula TradingView siap paste dalam 10 detik.",
+          "Bikin watchlist IDX yang ditimbang market cap. 940+ emiten, harga auto dari Yahoo Finance, formula TradingView siap paste dalam 10 detik.",
       },
       { property: "og:title", content: "StackCap — Custom IDX Index for TradingView" },
       {

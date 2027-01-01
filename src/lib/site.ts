@@ -13,7 +13,7 @@ export const OG_IMAGE = `${SITE_URL}/og-image.png`;
 
 // "As of" date for the bundled shares-outstanding dataset (src/data/idx-shares.ts).
 // Keep in sync whenever the dataset is regenerated.
-export const SHARES_AS_OF = "24 Apr 2026";
+export const SHARES_AS_OF = "1 Jan 2027";
 
 // Default TradingView symbol prefix so bare codes resolve to the IDX listing.
 export const TV_PREFIX = "IDX:";

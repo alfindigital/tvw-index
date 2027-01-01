@@ -1,3 +1,5 @@
+import { IDX_SHARES } from "@/data/idx-shares";
+
 export type Stock = {
   id: string;
   ticker: string;
@@ -193,12 +195,18 @@ function normalizeFreeFloat(v: unknown): number | null {
 }
 
 function normalizeStock(s: RawStock): Stock {
+  const manualShares = Boolean(s.manualShares ?? false);
+  // Saved lists keep the count from the day they were made; a stock split since
+  // then would skew every weight, so only hand-typed counts are kept.
+  const listed = manualShares
+    ? undefined
+    : IDX_SHARES[normalizeTickerKey(String(s.ticker ?? "")).replace(/^IDX:/, "")];
   return {
     id: typeof s.id === "string" ? s.id : crypto.randomUUID(),
     ticker: String(s.ticker ?? ""),
-    shares: Number(s.shares ?? 0),
+    shares: listed ?? Number(s.shares ?? 0),
     price: Number(s.price ?? 0),
-    manualShares: Boolean(s.manualShares ?? false),
+    manualShares,
     manualPrice: Boolean(s.manualPrice ?? s.manual ?? false),
     freeFloat: normalizeFreeFloat(s.freeFloat),
     error: typeof s.error === "string" ? s.error : null,
