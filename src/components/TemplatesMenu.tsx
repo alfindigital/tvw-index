@@ -74,9 +74,15 @@ type Props = {
   onLoadTemplate: (stocks: Stock[]) => void;
   /** External trigger to open the save dialog (e.g. via Shift+S). */
   saveDialogTrigger?: number;
+  templatesRefreshTrigger?: number;
 };
 
-export function TemplatesMenu({ currentStocks, onLoadTemplate, saveDialogTrigger }: Props) {
+export function TemplatesMenu({
+  currentStocks,
+  onLoadTemplate,
+  saveDialogTrigger,
+  templatesRefreshTrigger,
+}: Props) {
   const [templates, setTemplates] = useState<Template[]>([]);
   const [saveOpen, setSaveOpen] = useState(false);
   const [name, setName] = useState("");
@@ -104,7 +110,7 @@ export function TemplatesMenu({ currentStocks, onLoadTemplate, saveDialogTrigger
 
   useEffect(() => {
     setTemplates(loadTemplates());
-  }, []);
+  }, [templatesRefreshTrigger]);
 
   useEffect(() => {
     if (!saveDialogTrigger) return;
@@ -200,7 +206,8 @@ export function TemplatesMenu({ currentStocks, onLoadTemplate, saveDialogTrigger
     <>
       <DropdownMenu
         onOpenChange={(open) => {
-          if (!open) clearPendingDelete();
+          if (open) setTemplates(loadTemplates());
+          else clearPendingDelete();
         }}
       >
         <DropdownMenuTrigger asChild>

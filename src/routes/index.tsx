@@ -219,6 +219,7 @@ function IndexPage() {
   const [hydrated, setHydrated] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [saveDialogTrigger, setSaveDialogTrigger] = useState(0);
+  const [templatesRefreshTrigger, setTemplatesRefreshTrigger] = useState(0);
   const [flashIds, setFlashIds] = useState<Set<string>>(() => new Set());
   const [flashKind, setFlashKind] = useState<"restored" | "removed" | null>(null);
   const [settings, setSettings] = useState<AppSettings>(() => ({
@@ -910,6 +911,7 @@ function IndexPage() {
     const s = loadBasket();
     setStocks(s.stocks);
     setLastRefresh(s.lastRefresh);
+    setTemplatesRefreshTrigger((n) => n + 1);
     didInitialFetch.current = false;
   }
 
@@ -989,13 +991,12 @@ function IndexPage() {
       <AppHeader
         actions={
           <>
-            {stocks.length > 0 ? (
-              <TemplatesMenu
-                currentStocks={stocks}
-                onLoadTemplate={loadFromTemplate}
-                saveDialogTrigger={saveDialogTrigger}
-              />
-            ) : null}
+            <TemplatesMenu
+              currentStocks={stocks}
+              onLoadTemplate={loadFromTemplate}
+              saveDialogTrigger={saveDialogTrigger}
+              templatesRefreshTrigger={templatesRefreshTrigger}
+            />
             <SettingsMenu
               onAfterImport={reloadFromStorage}
               onOpenShortcuts={() => setShortcutsOpen(true)}
