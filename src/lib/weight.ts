@@ -120,13 +120,50 @@ export function enrichStocks(
   return { rows, total, largest };
 }
 
-/** Build the TradingView spread expression, e.g. `IDX:BBCA*0.4521 + IDX:TLKM*0.2310`. */
-export function buildFormula(rows: { ticker: string; weight: number }[], prefix = ""): string {
-  return rows
-    .filter((r) => r.ticker && r.weight > 0)
+type FormulaRow = { ticker: string; weight: number; price: number };
+
+function usableFormulaRows(rows: FormulaRow[]): FormulaRow[] {
+  return rows.filter(
+    (r) =>
+      Boolean(r.ticker) &&
+      Number.isFinite(r.weight) &&
+      r.weight > 0 &&
+      Number.isFinite(r.price) &&
+      r.price > 0,
+  );
+}
+
+function coefficientOf(row: FormulaRow): number {
+  return (row.weight / row.price) * 1000;
+}
+
+function trimTrailingZeros(value: string): string {
+  return value.replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "");
+}
+
+/** Round to five significant digits, use decimal notation, and drop excess zeros. */
+function formatCoefficient(value: number): string {
+  const [mantissa = "", exponent] = value.toPrecision(5).toLowerCase().split("e");
+  if (exponent === undefined) return trimTrailingZeros(mantissa);
+
+  const digits = mantissa.replace(".", "");
+  const decimalPoint = mantissa.indexOf(".");
+  const integerDigits = decimalPoint === -1 ? mantissa.length : decimalPoint;
+  const point = integerDigits + Number(exponent);
+  if (point <= 0) return trimTrailingZeros(`0.${"0".repeat(-point)}${digits}`);
+  if (point >= digits.length) return trimTrailingZeros(`${digits}${"0".repeat(point - digits.length)}`);
+  return trimTrailingZeros(`${digits.slice(0, point)}.${digits.slice(point)}`);
+}
+
+/**
+ * Build a TradingView spread expression normalized to 1,000 at current prices.
+ * Coefficient = weight / price × 1000, e.g. `IDX:BBCA*0.066667 + IDX:TLKM*0.13333`.
+ */
+export function buildFormula(rows: FormulaRow[], prefix = ""): string {
+  return usableFormulaRows(rows)
     .map((r) => {
       const sym = r.ticker.replace(/\.JK$/i, "").toUpperCase();
-      return `${prefix}${sym}*${r.weight.toFixed(4)}`;
+      return `${prefix}${sym}*${formatCoefficient(coefficientOf(r))}`;
     })
     .join(" + ");
 }
@@ -135,14 +172,15 @@ export function buildFormula(rows: { ticker: string; weight: number }[], prefix 
  * Build a Pine Script v5 indicator that plots the weighted basket value.
  * Use this when the inline TradingView formula bar (~500 char) isn't enough —
  * Pine indicators have no such limit and can hold 30+ symbols comfortably.
+ * It uses the same price-normalized coefficients as buildFormula.
  */
 export function buildPineScript(
-  rows: { ticker: string; weight: number }[],
+  rows: FormulaRow[],
   opts: { prefix?: string; name?: string } = {},
 ): string {
   const prefix = opts.prefix ?? "IDX:";
   const name = (opts.name ?? "StackCap Basket").replace(/"/g, "'");
-  const clean = rows.filter((r) => r.ticker && r.weight > 0);
+  const clean = usableFormulaRows(rows);
   if (clean.length === 0) {
     return `//@version=5\nindicator("${name}", overlay=false)\n// Watchlist empty — add stocks first.`;
   }
@@ -151,7 +189,7 @@ export function buildPineScript(
   lines.push(`indicator("${name}", overlay=false, precision=2)`);
   clean.forEach((r, i) => {
     const sym = r.ticker.replace(/\.JK$/i, "").toUpperCase();
-    lines.push(`w${i} = ${r.weight.toFixed(6)}`);
+    lines.push(`w${i} = ${formatCoefficient(coefficientOf(r))}`);
     lines.push(`s${i} = request.security("${prefix}${sym}", timeframe.period, close)`);
   });
   const sum = clean.map((_, i) => `w${i}*s${i}`).join(" + ");

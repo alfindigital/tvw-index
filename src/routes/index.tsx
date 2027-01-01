@@ -364,13 +364,17 @@ function IndexPage() {
     }
   }, [enriched.rows, settings.sort]);
 
+  const formulaRows = useMemo(
+    () => sortedRows.map((r) => ({ ticker: r.ticker, weight: r.weight, price: r.price })),
+    [sortedRows],
+  );
   const formula = useMemo(
-    () => buildFormula(sortedRows, settings.prefix),
-    [sortedRows, settings.prefix],
+    () => buildFormula(formulaRows, settings.prefix),
+    [formulaRows, settings.prefix],
   );
   const pineScript = useMemo(
-    () => buildPineScript(sortedRows, { prefix: settings.prefix }),
-    [sortedRows, settings.prefix],
+    () => buildPineScript(formulaRows, { prefix: settings.prefix }),
+    [formulaRows, settings.prefix],
   );
 
   // Basket-level daily change: weight × per-name % change, summed. Only names
@@ -1128,6 +1132,9 @@ function IndexPage() {
           {hasRows && (
             <div className="mt-8">
               <FloatingFormula formula={formula} pineScript={pineScript} onShare={shareWatchlist} />
+              <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                Nilai indeks = 1.000 saat formula disalin. Salin ulang setelah mengubah daftar saham.
+              </p>
             </div>
           )}
         </section>

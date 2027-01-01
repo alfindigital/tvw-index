@@ -1,5 +1,12 @@
 import { describe, it, expect } from "vitest";
-import { fullMarketCap, effectiveCapOf, capWeights, enrichStocks, buildFormula } from "./weight";
+import {
+  fullMarketCap,
+  effectiveCapOf,
+  capWeights,
+  enrichStocks,
+  buildFormula,
+  buildPineScript,
+} from "./weight";
 import type { Stock } from "./storage";
 
 function stock(over: Partial<Stock> = {}): Stock {
@@ -105,16 +112,90 @@ describe("enrichStocks", () => {
 
 describe("buildFormula", () => {
   const rows = [
-    { ticker: "BBCA", weight: 0.6 },
-    { ticker: "TLKM.JK", weight: 0.4 },
-    { ticker: "ZERO", weight: 0 },
+    { ticker: "BBCA", weight: 0.6, price: 9000 },
+    { ticker: "TLKM.JK", weight: 0.4, price: 3000 },
+    { ticker: "ZERO", weight: 0, price: 1000 },
   ];
 
-  it("formats weights and strips .JK, dropping zero-weight names", () => {
-    expect(buildFormula(rows, "")).toBe("BBCA*0.6000 + TLKM*0.4000");
+  it("formats price-normalized coefficients and strips .JK, dropping zero-weight names", () => {
+    expect(buildFormula(rows, "")).toBe("BBCA*0.066667 + TLKM*0.13333");
   });
 
   it("applies the IDX: prefix", () => {
-    expect(buildFormula(rows, "IDX:")).toBe("IDX:BBCA*0.6000 + IDX:TLKM*0.4000");
+    expect(buildFormula(rows, "IDX:")).toBe("IDX:BBCA*0.066667 + IDX:TLKM*0.13333");
+  });
+
+  it("drops invalid prices and non-finite weights", () => {
+    expect(
+      buildFormula(
+        [
+          { ticker: "VALID", weight: 1, price: 1000 },
+          { ticker: "EMPTY", weight: 1, price: 0 },
+          { ticker: "NEGATIVE", weight: 1, price: -1000 },
+          { ticker: "NAN", weight: 1, price: NaN },
+          { ticker: "INFINITE", weight: 1, price: Infinity },
+          { ticker: "BADWEIGHT", weight: NaN, price: 1000 },
+          { ticker: "INFINITEWEIGHT", weight: Infinity, price: 1000 },
+        ],
+        "",
+      ),
+    ).toBe("VALID*1");
+  });
+
+  it("uses ordinary decimals without unnecessary trailing zeros", () => {
+    expect(buildFormula([{ ticker: "TINY", weight: 0.0005, price: 100000 }], "")).toBe(
+      "TINY*0.000005",
+    );
+  });
+});
+
+describe("price-normalized basket value", () => {
+  const baskets = [
+    [
+      { ticker: "LOW", weight: 0.0005, price: 50 },
+      { ticker: "HIGH", weight: 0.9995, price: 100000 },
+    ],
+    [
+      { ticker: "A", weight: 1 / 3, price: 50 },
+      { ticker: "B", weight: 1 / 3, price: 1000 },
+      { ticker: "C", weight: 1 / 3, price: 100000 },
+    ],
+    [{ ticker: "SINGLE", weight: 1, price: 100000 }],
+  ];
+
+  it("keeps contributions within 0.1% of weights and totals about 1000", () => {
+    for (const basket of baskets) {
+      const formula = buildFormula(basket, "IDX:");
+      const coefficients = formula.split(" + ").map((term) => {
+        const text = term.split("*")[1];
+        if (text === undefined) throw new Error(`Missing coefficient in ${term}`);
+        return Number(text);
+      });
+      const total = sum(
+        coefficients.map((coefficient, i) => coefficient * (basket[i]?.price ?? 0)),
+      );
+      expect(Math.abs(total - 1000) / 1000).toBeLessThanOrEqual(0.001);
+      basket.forEach((row, i) => {
+        const coefficient = coefficients[i];
+        expect(coefficient).toBeDefined();
+        const contribution = ((coefficient ?? 0) * row.price) / total;
+        expect(Math.abs(contribution - row.weight)).toBeLessThanOrEqual(0.001);
+      });
+    }
+  });
+});
+
+describe("buildPineScript", () => {
+  it("uses the same price-normalized coefficients as the formula", () => {
+    const script = buildPineScript(
+      [
+        { ticker: "BBCA", weight: 0.6, price: 9000 },
+        { ticker: "TLKM", weight: 0.4, price: 3000 },
+      ],
+      { prefix: "IDX:" },
+    );
+    expect(script).toContain("w0 = 0.066667");
+    expect(script).toContain("w1 = 0.13333");
+    expect(script).toContain('request.security("IDX:BBCA"');
   });
 });
